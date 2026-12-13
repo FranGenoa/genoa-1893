@@ -1027,10 +1027,20 @@ const AU = (() => {
     if (X.murmur && t >= NX.talk) { vox(t, 95 + Math.random() * 110, .12 + Math.random() * .25, X.murmur * .05, Math.random() * 1.4 - .7, 0, .6); NX.talk = t + .06 + Math.random() * .22; }
     if (X.crowd > .05 && t >= NX.shout) { vox(t, 140 + Math.random() * 180, .35 + Math.random() * .5, X.crowd * .35, Math.random() * 1.6 - .8, 1); NX.shout = t + .8 + Math.random() * 3.5; }
   }
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  let unlockEl;
+  function unlock() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { unlockEl = new Audio(SILENT_WAV); unlockEl.playsInline = true; unlockEl.setAttribute('playsinline', ''); const p = unlockEl.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  function wake() { if (ctx && !document.hidden && ctx.state !== 'running') ctx.resume().catch(() => {}); }
   function init() {
-    if (ctx) { ctx.resume(); return; }
+    if (ctx) { wake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); out = ctx.createGain(); out.gain.value = 1; master = ctx.createGain(); master.gain.value = .9;
+    unlock();
+    ctx = new AC();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    out = ctx.createGain(); out.gain.value = 1; master = ctx.createGain(); master.gain.value = .9;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .3;
     master.connect(comp); comp.connect(out); out.connect(ctx.destination);
     // a long dark room for everything to ring in
@@ -1074,7 +1084,7 @@ const AU = (() => {
   function tone(t, type, f0, f1, dur, vol, wet, a) { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .7); const g = ctx.createGain(); env(g, t, a || .005, vol, dur); o.connect(g); g.connect(master); if (wet) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w); w.connect(verb); } o.start(t); o.stop(t + dur + .2); }
   const ok = () => ctx && !cut;
   const S = {
-    init, get ready() { return !!ctx; },
+    init, wake, get ready() { return !!ctx; },
     mix(m, tc) { for (const k of ['wind', 'howl', 'sea', 'roar', 'rain', 'drone', 'tense', 'hold', 'high', 'crowd', 'mando', 'brass', 'lap', 'murmur']) set(k, m[k] || 0, tc); drumEvery = m.drum || 0; drumVol = m.drumVol || .5; creakRate = m.creak || 0; mixX(m); if (ctx && drumEvery && nextDrum < now()) nextDrum = now() + .6; },
     cannon(vol, far, delay, pan) { if (!ok()) return; const t = now() + (delay || 0); burst(t, 'lowpass', lerp(1400, 260, far), lerp(160, 60, far), .5, lerp(1.1, 2.2, far), vol, .5 + far * .4, pan == null ? Math.random() * 1.4 - .7 : pan); tone(t, 'sine', lerp(95, 60, far), 30, lerp(.5, .9, far), vol * .9, .3); },
     thump(vol) { if (!ok()) return; const t = now(); burst(t, 'lowpass', 150, 50, .7, 1.4, vol, .7); tone(t, 'sine', 52, 30, .7, vol, .4); },
@@ -1139,7 +1149,7 @@ const AU = (() => {
     get cut() { return cut; },
     mute(m) { muted = m; if (ctx) out.gain.setTargetAtTime(m ? 0 : 1, now(), .08); },
     get muted() { return muted; },
-    suspend(s) { if (ctx) s ? ctx.suspend() : ctx.resume(); },
+    suspend(s) { if (!ctx) return; if (s) ctx.suspend().catch(() => {}); else wake(); },
     tick() {
       if (!ctx) return; const t = now();
       if (drumEvery && t >= nextDrum) { S.drum(); nextDrum = t + drumEvery; }
@@ -2129,6 +2139,7 @@ $('#plan').addEventListener('input', e => { planS = e.target.value / 1000; S_VOT
 const elCue = $('#cue'); elCue.textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to continue' : 'Click or press space to continue'; let cueOn = false;
 addEventListener('contextmenu', e => { if (ST.live) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => AU.suspend(document.hidden));
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => AU.wake(), { capture: true, passive: true });
 
 /* ---------- frame ---------- */
 let lastT = 0, ft = 0, fn = 0, good = 0, cool = 0, maxScale = Q.scale, smokeT = 0, chuffT = 0;
