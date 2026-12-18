@@ -50,8 +50,13 @@ The film has 13 scenes, each built from historical records:
 | Next beat / scene | `→`, `Space`, `Enter` | Click / tap |
 | Previous scene | `←` | — |
 | Mute / unmute | `M` | Sound button |
+| English / Italiano | — | **EN · IT** switch, top right |
 
 Best experienced with sound on, on a desktop or tablet.
+
+### Language
+
+The film is available in **English** and **Italian**. Use the **EN · IT** switch at the top right, on the start screen or at any point during the film; the captions, places and labels change immediately. Your choice is remembered on that device. Without a saved choice, the film follows the browser's language. To link to a specific language, add `?lang=it` or `?lang=en` to the address, for example https://frangenoa.github.io/genoa-1893/?lang=it.
 
 ## How it's built
 

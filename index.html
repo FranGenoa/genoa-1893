@@ -231,6 +231,11 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--brass);outline-
 
 #mute{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(10px,env(safe-area-inset-right,0px));width:44px;height:44px;pointer-events:auto;display:grid;place-items:center;opacity:.6}
 #mute:hover{opacity:1}
+#lang{position:fixed;z-index:31;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 48px);height:44px;display:flex;align-items:center;font-family:var(--mono);font-size:.6rem;font-weight:500;letter-spacing:.14em;opacity:.72;transition:opacity .3s}
+#lang:hover,#lang:focus-within{opacity:1}
+#lang button{height:28px;min-width:36px;padding:0 .7em;border:1px solid var(--rule);color:var(--bone-dim);background:rgba(4,5,7,.35);transition:background .3s,color .3s,border-color .3s}
+#lang button:first-child{border-radius:14px 0 0 14px;border-right:0}#lang button:last-child{border-radius:0 14px 14px 0}
+#lang button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--ink)}
 #mute i{display:flex;gap:3px;align-items:center;height:14px}
 #mute i b{display:block;width:1.5px;background:var(--bone);height:100%;transform-origin:center;animation:bar 1.3s ease-in-out infinite}
 #mute i b:nth-child(2){animation-delay:-.4s}#mute i b:nth-child(3){animation-delay:-.8s}#mute i b:nth-child(4){animation-delay:-.2s}
@@ -320,11 +325,11 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--brass);outline-
 @media (prefers-reduced-motion:reduce){#line .w,#crest{transition-duration:.01s}#colon,#mute i b,#cue.on{animation:none}}
 </style>
 
-<canvas id="gl" aria-label="Genoa 1893, an interactive film"></canvas>
+<canvas id="gl" data-t-aria aria-label="Genoa 1893, an interactive film"></canvas>
 
 <div id="hud">
   <div id="clock"><div id="time"><span id="hh">06</span><span id="colon">:</span><span id="mm">00</span></div><div id="loc">Genoa</div></div>
-  <button id="mute" type="button" aria-label="Sound on or off"><i><b></b><b></b><b></b><b></b></i></button>
+  <button id="mute" type="button" data-t-aria aria-label="Sound on or off"><i><b></b><b></b><b></b><b></b></i></button>
   <div id="labels"></div>
   <div id="crest" aria-hidden="true">
 <svg xmlns="http://www.w3.org/2000/svg" width="49" height="64" viewBox="0 0 49 64" fill="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -347,20 +352,181 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--brass);outline-
     <p id="line" aria-live="polite"></p>
     <p id="small"></p>
     <div id="more"><div id="pips" aria-hidden="true"></div><span id="cue"></span></div>
-    <div id="ctl" class="ctl"><span id="ctlA" class="hot">British only</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" aria-label="Open the club to Italians"><span id="ctlB">Open to Italians</span></div>
-    <div id="nav"><button id="back" type="button" aria-label="Previous scene" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
+    <div id="ctl" class="ctl"><span id="ctlA" class="hot" data-t>British only</span><input id="plan" class="rng" type="range" min="0" max="1000" value="0" data-t-aria aria-label="Open the club to Italians"><span id="ctlB" data-t>Open to Italians</span></div>
+    <div id="nav"><button id="back" type="button" data-t-aria aria-label="Previous scene" disabled>&#8249;</button><div id="ticks"></div><span id="hint"></span></div>
   </div>
 </div>
 
 <div id="loader">
-  <div class="date">Genoa &middot; 1893 to 1898</div>
+  <div class="date" data-t>Genoa &middot; 1893 to 1898</div>
   <h1>Genoa 1893</h1>
-  <p class="sub">A club for Englishmen in an Italian port, an English port doctor with a football, and the first championship of Italy. A short interactive film, about seven minutes, with sound.</p>
+  <p class="sub" data-t>A club for Englishmen in an Italian port, an English port doctor with a football, and the first championship of Italy. A short interactive film, about seven minutes, with sound.</p>
   <div id="prog"><div id="bar"></div></div>
-  <div id="step"><span id="stepName">Checking your device</span><span id="stepPct">0%</span></div>
-  <button id="begin" type="button" disabled>Begin</button>
-  <div id="note">Tap or press space to continue. Swipe or left arrow to go back.</div>
+  <div id="step"><span id="stepName" data-t>Checking your device</span><span id="stepPct">0%</span></div>
+  <button id="begin" type="button" disabled data-t>Begin</button>
+  <div id="note" data-t>Tap or press space to continue. Swipe or left arrow to go back.</div>
 </div>
+
+<div id="lang" role="group" aria-label="Language / Lingua"><button type="button" data-lang="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-lang="it" lang="it" aria-pressed="false" title="Italiano">IT</button></div>
+<script>
+/* ---------- language: English / Italiano ---------- */
+const LANGS = ['en', 'it'], LANG_KEY = 'g1893.lang';
+let LANG = (() => {
+  try { const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); if (LANGS.includes(q)) return q; } catch (e) {}
+  try { const s = localStorage.getItem(LANG_KEY); if (LANGS.includes(s)) return s; } catch (e) {}
+  return /^it\b/i.test(navigator.language || '') ? 'it' : 'en';
+})();
+/* English source text -> Italian */
+const IT = {
+  'A short interactive film about Genoa Cricket and Athletic Club: founded by Englishmen at the British Consulate in 1893, opened to Italians in 1897, first champions of Italy in 1898.': 'Un breve film interattivo sul Genoa Cricket and Athletic Club: fondato da inglesi al Consolato britannico nel 1893, aperto agli italiani nel 1897, primo campione d’Italia nel 1898.',
+  'Genoa 1893, an interactive film': 'Genoa 1893, un film interattivo',
+  'Sound on or off': 'Attiva o disattiva l’audio',
+  'Previous scene': 'Scena precedente',
+  'Open the club to Italians': 'Apri il club agli italiani',
+  'British only': 'Solo inglesi',
+  'Open to Italians': 'Aperto agli italiani',
+  'Drag to compare': 'Trascina per confrontare',
+  'Tap to continue': 'Tocca per continuare',
+  'Click or press space to continue': 'Clicca o premi spazio per continuare',
+  'Genoa \u00b7 1893 to 1898': 'Genova \u00b7 dal 1893 al 1898',
+  'A club for Englishmen in an Italian port, an English port doctor with a football, and the first championship of Italy. A short interactive film, about seven minutes, with sound.': 'Un circolo di inglesi in un porto italiano, un medico inglese sbarcato con un pallone e il primo campionato di calcio in Italia. Un breve film interattivo di circa sette minuti, da guardare con l’audio acceso.',
+  'Begin': 'Inizia',
+  'Tap or press space to continue. Swipe or left arrow to go back.': 'Tocca o premi spazio per continuare. Scorri o usa la freccia sinistra per tornare indietro.',
+  'Checking your device': 'Controllo del dispositivo',
+  'Building the port and the Lanterna': 'Costruzione del porto e della Lanterna',
+  'Raising the hills above the city': 'Le colline salgono sopra la città',
+  'Marking out the Campasso': 'Tracciamo il campo del Campasso',
+  'Building the velodrome in Turin': 'Costruzione del velodromo di Torino',
+  'Lighting the lamp at the consulate': 'Accendiamo la lampada al consolato',
+  'Dressing the players': 'Vestiamo i giocatori',
+  'Drawing the map': 'Disegniamo la carta',
+  'Warming the shaders': 'Scaldiamo gli shader',
+  'Setting the type': 'Componiamo i caratteri',
+  'Ready. Best with sound on.': 'Pronto. Meglio con l’audio attivo.',
+  'This film needs WebGL. Try a current version of Chrome, Safari or Firefox.': 'Questo film richiede WebGL. Prova una versione aggiornata di Chrome, Safari o Firefox.',
+  'This browser could not start 3D graphics': 'Questo browser non è riuscito ad avviare la grafica 3D',
+  'Something failed while building the scene': 'Qualcosa è andato storto durante la costruzione della scena',
+  'The graphics context was lost': 'Il contesto grafico è andato perso',
+  'Genoa CFC on Instagram': 'Genoa CFC su Instagram',
+  'official': 'ufficiale',
+  'Genoa CFC on Instagram, the official club account (opens in a new tab)': 'Genoa CFC su Instagram, l’account ufficiale del club (si apre in una nuova scheda)',
+  /* places on the map */
+  'London': 'Londra', 'Gibraltar': 'Gibilterra', 'Genoa': 'Genova', 'Turin': 'Torino', 'Marseille': 'Marsiglia', 'Milan': 'Milano',
+  /* scene headings */
+  'Europe, 1893': 'Europa, 1893',
+  'The port of Genoa': 'Il porto di Genova',
+  'The British Consulate, 7 September 1893': 'Il Consolato britannico, 7 settembre 1893',
+  'The Campasso, Sampierdarena': 'Il Campasso, Sampierdarena',
+  'The coal quay': 'La calata del carbone',
+  'The club meeting, 10 April 1897': 'L’assemblea dei soci, 10 aprile 1897',
+  'Ponte Carrega, by the Bisagno': 'Ponte Carrega, sul Bisagno',
+  'Ponte Carrega, 6 January 1898': 'Ponte Carrega, 6 gennaio 1898',
+  'Genoa to Turin': 'Da Genova a Torino',
+  'Velodromo Umberto I, Turin, 8 May 1898': 'Velodromo Umberto I, Torino, 8 maggio 1898',
+  'The final, Velodromo Umberto I': 'La finale, Velodromo Umberto I',
+  'The first champions of Italy': 'I primi campioni d’Italia',
+  /* labels in the scenes */
+  'Italy': 'Italia', 'Britain': 'Gran Bretagna', 'Coal from Cardiff': 'Carbone da Cardiff',
+  'The Lanterna': 'La Lanterna',
+  'Consul Charles Alfred Payton': 'Il console Charles Alfred Payton', 'Italians not admitted': 'Italiani non ammessi',
+  'The railway yards': 'Lo scalo ferroviario', 'The pavilion': 'Il padiglione',
+  'Dr James Spensley': 'Il dottor James Spensley',
+  'Wooden posts, no nets': 'Porte di legno, senza rete', 'The Bisagno': 'Il Bisagno',
+  'Apennines': 'Appennino', 'Po valley': 'Pianura Padana',
+  'The Duke of the Abruzzi Cup': 'La Coppa Duca degli Abruzzi'
+};
+const IT_RULES = [[/^<b>(\d+)<\/b>members in the room$/, '<b>$1</b>soci in sala'], [/^Scene (\d+)$/, 'Scena $1']];
+function tr(s) {
+  if (LANG !== 'it' || !s) return s;
+  if (Object.prototype.hasOwnProperty.call(IT, s)) return IT[s];
+  for (const [re, to] of IT_RULES) if (re.test(s)) return s.replace(re, to);
+  return s;
+}
+/* the captions, scene by scene, keyed by the English scene heading: [headline, paragraph] */
+const IT_BEATS = {
+  'Europe, 1893': [
+    ['Nel 1893 Genova era il porto più trafficato d’Italia.', 'Le sue banchine erano affollate di navi provenienti da tutto il mondo, e molte erano inglesi. Trasportavano carbone, in gran parte dal Galles del Sud, per alimentare le ferrovie, le fabbriche e i piroscafi italiani.'],
+    ['E dove arrivava il carbone, arrivavano anche gli inglesi.', 'Agenti marittimi, commercianti di carbone, ingegneri e banchieri si trasferirono a Genova con le loro famiglie. Alla fine dell’Ottocento la città ospitava una vivace colonia inglese, con la sua chiesa, il suo console e le sue abitudini.'],
+    ['Tra quelle abitudini c’era lo sport.', 'In patria gli inglesi avevano dato club e regole scritte al cricket, al canottaggio, all’atletica e al calcio. E non avevano alcuna intenzione di rinunciarvi, nemmeno lontano da casa.']
+  ],
+  'The port of Genoa': [
+    ['Il porto si apriva ai piedi di un anfiteatro di ripide colline verdi.', 'Sopra le banchine, alte case dalle facciate dipinte si arrampicavano lungo i pendii, dominate dalle chiese e dalla cupola di Carignano. All’estremità occidentale svettava la Lanterna, il faro che illumina il porto fin dal Medioevo.'],
+    ['Ma il carico più prezioso era il carbone.', 'L’Italia ne era quasi del tutto priva. Le carboniere in arrivo da Cardiff e da Newcastle scaricavano sulle calate giorno e notte, e proprio le ditte inglesi del carbone erano il cuore della colonia da cui sarebbe nato il club.']
+  ],
+  'The British Consulate, 7 September 1893': [
+    ['Il 7 settembre 1893 una trentina di inglesi residenti a Genova si riunì al Consolato britannico.', 'Quel giorno nacque il Genoa Cricket and Athletic Club, sotto il patrocinio del console Charles Alfred Payton. Il primo presidente fu Charles De Grave Sells.'],
+    ['Era un club fatto dagli inglesi, per gli inglesi.', 'Si giocava soprattutto a cricket e si praticava l’atletica: il calcio era poco più di un passatempo. Gli italiani non erano ammessi come soci. Lo scopo era semplice: ritrovarsi tra connazionali e praticare gli sport di casa, anche lontano dalla patria.']
+  ],
+  'The Campasso, Sampierdarena': [
+    ['Il primo campo del club era uno sterrato: la Piazza d’Armi del Campasso, a Sampierdarena.', 'Si trovava accanto allo scalo ferroviario, a ponente della città, tra magazzini e ciminiere. Tra un lancio e una battuta, a pochi metri, i treni merci facevano manovra.'],
+    ['Lo sport principale era il cricket.', 'Si giocava anche al calcio, ma senza troppe formalità: niente squadre fisse, niente calendario, solo le regole che ciascuno si era portato dall’Inghilterra.']
+  ],
+  'The coal quay': [
+    ['Nel 1896 sbarcò a Genova un giovane medico.', 'Si chiamava James Richardson Spensley, era londinese ed era venuto a curare i marinai delle carboniere inglesi che facevano scalo in porto. In Inghilterra aveva giocato a calcio, e ne era appassionato.'],
+    ['Per Spensley il calcio era una cosa seria.', 'Spronò il club a trattarlo come uno sport vero e proprio, con allenamenti regolari e partite organizzate. Di lì a un anno avrebbe proposto qualcosa di ben più rivoluzionario.']
+  ],
+  'The club meeting, 10 April 1897': [
+    ['Il 10 aprile 1897 i soci si riunirono in assemblea per decidere il futuro del club.', 'La sezione calcio esisteva già dal 1896. Quel giorno Hermann Bauer fu eletto presidente e Spensley avanzò una proposta: aprire il club agli italiani, fino a un massimo di cinquanta soci. Trascina il cursore per scoprire che cosa cambiò.'],
+    ['La proposta fu approvata: da quel momento anche gli italiani potevano iscriversi, e giocare.', 'Arrivarono giovani genovesi, studenti e impiegati che fino ad allora avevano guardato gli inglesi giocare da bordo campo. Il calcio del club cominciava a diventare di tutta la città.']
+  ],
+  'Ponte Carrega, by the Bisagno': [
+    ['La squadra di calcio si trasferì a Ponte Carrega.', 'Il campo era un velodromo lungo il torrente Bisagno, ai piedi di Staglieno. Lì inglesi e italiani si allenavano insieme, spesso sfidandosi tra loro.'],
+    ['L’attrezzatura era spartana.', 'Le porte erano due pali di legno con una traversa, senza rete. Ognuno giocava con la maglia che aveva, e il pallone, di cuoio pesante, era allacciato attorno a una vescica di maiale.']
+  ],
+  'Ponte Carrega, 6 January 1898': [
+    ['Il 6 gennaio 1898 a Ponte Carrega arrivò una squadra da Torino.', 'Era una rappresentativa torinese, formata da giocatori dell’Internazionale Torino e del Football Club Torinese. Ad assistere c’erano circa duecento spettatori. Il Genoa perse 1\u20130.'],
+    ['Due mesi dopo, nella partita di ritorno a Torino, il Genoa vinse 1\u20130.', 'Il calcio italiano muoveva appena i primi passi: una manciata di club, quasi tutti torinesi. Ma bastavano per pensare a un campionato nazionale.']
+  ],
+  'Genoa to Turin': [
+    ['Il primo campionato italiano di calcio si sarebbe giocato in un solo giorno: l’8 maggio 1898.', 'Lo organizzava la Federazione Italiana Football, nata a Torino poche settimane prima. Si iscrissero quattro squadre: Internazionale Torino, Football Club Torinese, Società Ginnastica Torino e Genoa.'],
+    ['Il Genoa partì in treno, attraverso l’Appennino.', 'La ferrovia saliva verso i Giovi fino a Busalla, poi scendeva in pianura toccando Novi Ligure, Alessandria e Asti: circa 170 chilometri e qualche ora di viaggio.']
+  ],
+  'Velodromo Umberto I, Turin, 8 May 1898': [
+    ['Il torneo si giocò al Velodromo Umberto I.', 'Alle nove del mattino l’Internazionale Torino batté il Football Club Torinese 2\u20131 davanti a una cinquantina di spettatori. Alle undici toccò al Genoa, contro la Società Ginnastica Torino.'],
+    ['Il Genoa vinse 2\u20130 e approdò in finale.', 'Nel pomeriggio si sarebbe giocato il titolo contro l’Internazionale Torino.']
+  ],
+  'The final, Velodromo Umberto I': [
+    ['La finale cominciò alle tre del pomeriggio.', 'Di fronte c’era l’Internazionale Torino, la squadra più forte della città. Ad assistere, un centinaio di spettatori.'],
+    ['Spensley portò in vantaggio il Genoa.', 'Poi pareggiò Edoardo Bosio, l’imprenditore torinese che nel 1887 aveva portato dall’Inghilterra alcuni palloni da calcio. Dopo novanta minuti il risultato era di 1\u20131.'],
+    ['Nei supplementari il Genoa segnò di nuovo e vinse 2\u20131.', 'La maggior parte delle fonti attribuisce il gol decisivo a Norman Victor Leaver, anche se le cronache dell’epoca sono lacunose.']
+  ],
+  'The first champions of Italy': [
+    ['Il Genoa era il primo campione d’Italia.', 'In palio c’era la Coppa Duca degli Abruzzi, il primo trofeo del calcio italiano, che il Genoa si aggiudicò definitivamente nel 1900 dopo tre titoli. Ogni giocatore ricevette una targa ricordo. Ritrovata dopo oltre un secolo, oggi la coppa è esposta al Museo della Storia del Genoa.'],
+    ['Quel giorno in campo per il Genoa c’erano inglesi, italiani e uno svizzero.', 'Il club che gli inglesi avevano fondato per sé era ormai di tutta la città. I suoi giocatori venivano da entrambi i lati del cursore.']
+  ],
+  'Genoa': [
+    ['Nel 1899 il club prese il nome di Genoa Cricket and Football Club.', 'Il calcio aveva ormai preso il sopravvento. Nel 1901 arrivarono i colori rossoblù che la squadra indossa ancora oggi, e nel 1924 gli scudetti erano già nove.'],
+    ['James Spensley non tornò più in Inghilterra.', 'Rimase a Genova: giocò in porta, allenò la squadra e fu tra i pionieri dello scoutismo in Italia. Nella Prima guerra mondiale fu medico militare; ferito e fatto prigioniero, morì a Magonza nel novembre 1915.'],
+    ['Il Genoa è il più antico club di calcio d’Italia ancora in attività.', 'Nacque in un consolato, per iniziativa di una trentina di stranieri che volevano giocare a cricket. Genova lo ha accolto e lo ha fatto suo.'],
+    ['E i suoi tifosi sono tra i più appassionati al mondo.', 'A ogni partita in casa la Gradinata Nord del Ferraris si colora di rossoblù: bandiere, sciarpe e cori che non si fermano mai, che si vinca o che si perda. Più di un secolo dopo, Genova porta ancora nel cuore il suo club.']
+  ]
+};
+/* translatable DOM text: remembers the English source so it can be re-rendered on a switch */
+const TX = new Map();
+const txPut = (el, raw, attr) => { const v = tr(raw); if (attr) el.setAttribute(attr, v); else el.textContent = v; };
+function tx(el, raw, attr) { if (!el) return; let m = TX.get(el); if (!m) TX.set(el, m = {}); m[attr || ''] = raw; txPut(el, raw, attr); }
+let langHook = null;
+function applyLang() {
+  document.documentElement.lang = LANG;
+  TX.forEach((m, el) => { for (const a in m) txPut(el, m[a], a); });
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  if (langHook) langHook();
+}
+function setLang(l) {
+  if (!LANGS.includes(l) || l === LANG) return;
+  LANG = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  applyLang();
+}
+(() => {
+  for (const el of document.querySelectorAll('[data-t]')) tx(el, el.textContent);
+  for (const el of document.querySelectorAll('[data-t-aria]')) tx(el, el.getAttribute('aria-label'), 'aria-label');
+  const meta = document.querySelector('meta[name="description"]'); if (meta) tx(meta, meta.content, 'content');
+  const box = document.getElementById('lang');
+  box.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang); });
+  for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'touchstart']) box.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  applyLang();
+})();
+</script>
 
 <script>
 /**
@@ -1200,7 +1366,7 @@ function addShake(a) { view.shake = Math.min(1.6, view.shake + a * (REDUCED ? .1
 
 /* ---------- world labels ---------- */
 const labels = [];
-function mkLabel(html, cls, fn) { const el = document.createElement('div'); el.className = 'wl ' + (cls || ''); el.innerHTML = html; $('#labels').appendChild(el); const L = { el, fn, p: V3(), on: false, ax: 0, ay: 0 }; labels.push(L); return L; }
+function mkLabel(html, cls, fn) { const el = document.createElement('div'); el.className = 'wl ' + (cls || ''); el.innerHTML = tr(html); $('#labels').appendChild(el); const L = { el, fn, raw: html, p: V3(), on: false, ax: 0, ay: 0 }; labels.push(L); return L; }
 function updateLabels() {
   const w = innerWidth, h = innerHeight;
   for (const L of labels) {
@@ -1234,8 +1400,8 @@ function setBeat(b, delay, quiet) {
   setCaption(bt.h, bt.p, delay); ST.autoAt = ST.t + (delay == null ? .52 : delay / 1000) + readTime(bt); drawPips();
   if (!quiet && sc.onBeat) sc.onBeat(b);
 }
-function setHint(t) { if (elHint._t === t) return; elHint._t = t; if (t) elHint.textContent = t; elHint.classList.toggle('on', !!t); }
-function setLoc(t) { if (elLoc._t === t) return; elLoc._t = t; elLoc.style.opacity = 0; setTimeout(() => { elLoc.textContent = t; elLoc.style.opacity = t ? 1 : 0; }, 500); }
+function setHint(t) { if (elHint._t === t) return; elHint._t = t; if (t) elHint.textContent = tr(t); elHint.classList.toggle('on', !!t); }
+function setLoc(t) { if (elLoc._t === t) return; elLoc._t = t; elLoc.style.opacity = 0; setTimeout(() => { elLoc.textContent = tr(t); elLoc.style.opacity = t ? 1 : 0; }, 500); }
 const clock = { cur: 360, from: 360, to: 360, k: 1, live: false, year: false };
 function setClock(str) { const [h, m] = str.split(':').map(Number); clock.from = clock.cur; clock.to = h * 60 + m; clock.k = clock.from === clock.to ? 1 : 0; }
 function setClockLive(v) { clock.live = v; elClock.classList.toggle('live', v); if (v) { elClock.classList.remove('stopped'); const d = new Date(); clock.from = clock.cur; clock.to = d.getHours() * 60 + d.getMinutes(); if (clock.to < clock.from) clock.to += 1440; clock.k = 0; } }
@@ -1750,7 +1916,7 @@ function initLabels() {
   for (const [n, lo, la, c] of CITY) { const L = mkLabel(n, 'ink pt ' + (c || ''), (p, L) => { if (MAP.a < .55 || !mapTags.includes(n)) return false; mapPt(lo, la, p); }); L.ay = -50; if (c && c.includes('l')) { L.ax = -100; L.dx = 3.5; } else L.dx = -3.5; }
   for (let i = 0; i < 12; i++) { const L = mkLabel('', '', (p, L) => L.src ? L.src(p, L) : false); L.ax = -50; L.ay = -100; TAGP.push(L); }
 }
-function tag(i, html, fn, cls) { const L = TAGP[i]; if (L.el._h !== html) { L.el._h = html; L.el.innerHTML = html; } L.el.className = 'wl ' + (cls || ''); L.src = fn; }
+function tag(i, html, fn, cls) { const L = TAGP[i]; if (L.el._h !== html) { L.el._h = html; L.el.innerHTML = tr(html); } L.el.className = 'wl ' + (cls || ''); L.src = fn; }
 function tagA(i, html, a, cls, h) { tag(i, html, p => { if (!a || a.hide) return false; p.set(a.x, a.y + (h || 2.4), a.z); }, cls); }
 function tagP(i, html, x, y, z, cls, when) { tag(i, html, p => { if (when && !when()) return false; p.set(x, y, z); }, cls); }
 function untag() { for (const L of TAGP) L.src = null; }
@@ -2033,12 +2199,15 @@ SCENES.push(S_CUP);
 
 /* the supporters: a link out to the club's official Instagram (linked rather than copied) */
 let elFan = null;
+function fanFill() {
+  elFan.setAttribute('aria-label', tr('Genoa CFC on Instagram, the official club account (opens in a new tab)'));
+  elFan.innerHTML = '<span style="display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:linear-gradient(90deg,#a3162b 50%,#1b2f6b 50%);box-shadow:0 0 0 1px rgba(255,226,168,.5)"><svg viewBox="0 0 10 10" width="11" height="11"><path d="M3 2l5 3-5 3z" fill="#fff"/></svg></span><span><b style="display:block;font-family:var(--display);font-weight:400;font-size:1rem;letter-spacing:0;text-transform:none;color:#f3ead7">' + tr('Genoa CFC on Instagram') + '</b>@genoacfc \u00b7 ' + tr('official') + ' \u2197</span>';
+}
 function fanCard(on) {
   if (!elFan) {
     if (!on) return;
     elFan = document.createElement('a'); elFan.id = 'fan'; elFan.href = 'https://www.instagram.com/genoacfc/'; elFan.target = '_blank'; elFan.rel = 'noopener noreferrer';
-    elFan.setAttribute('aria-label', 'Genoa CFC on Instagram, the official club account (opens in a new tab)');
-    elFan.innerHTML = '<span style="display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:linear-gradient(90deg,#a3162b 50%,#1b2f6b 50%);box-shadow:0 0 0 1px rgba(255,226,168,.5)"><svg viewBox="0 0 10 10" width="11" height="11"><path d="M3 2l5 3-5 3z" fill="#fff"/></svg></span><span><b style="display:block;font-family:var(--display);font-weight:400;font-size:1rem;letter-spacing:0;text-transform:none;color:#f3ead7">Genoa CFC on Instagram</b>@genoacfc \u00b7 official \u2197</span>';
+    fanFill();
     elFan.style.cssText = 'position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 82px);right:max(20px,env(safe-area-inset-right,0px));display:flex;gap:.8em;align-items:center;padding:.75em 1.1em .75em .8em;border-radius:10px;background:rgba(14,14,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,226,168,.22);color:#ffe2a8;text-decoration:none;font-family:var(--sans);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;line-height:1.5;opacity:0;transform:translateY(-6px);transition:opacity 1.2s,transform 1.2s;pointer-events:none;user-select:none';
     for (const ev of ['pointerdown', 'pointerup', 'click', 'keydown', 'wheel', 'touchstart']) elFan.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     document.body.appendChild(elFan);
@@ -2110,7 +2279,7 @@ function prevScene() { const sc = cur(); if (!sc) return; if (sc.beats && ST.bea
 
 /* ---------- input ---------- */
 const ptr = { id: null, sx: 0, sy: 0, lx: 0, st: 0, moved: false };
-const isUI = t => !!(t.closest && t.closest('#nav,#ctl,#mute,#loader'));
+const isUI = t => !!(t.closest && t.closest('#nav,#ctl,#mute,#loader,#lang'));
 addEventListener('pointerdown', e => { if (!ST.live || isUI(e.target)) return; ptr.id = e.pointerId; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY; ptr.st = performance.now(); ptr.moved = false; view.down = true; ST.idle = 0; });
 addEventListener('pointermove', e => {
   if (ptr.id !== e.pointerId) return; const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly; ptr.lx = e.clientX; ptr.ly = e.clientY; ST.idle = 0;
@@ -2136,7 +2305,7 @@ addEventListener('keydown', e => {
 $('#back').addEventListener('click', prevScene);
 $('#mute').addEventListener('click', () => { AU.mute(!AU.muted); $('#mute').classList.toggle('off', AU.muted); });
 $('#plan').addEventListener('input', e => { planS = e.target.value / 1000; S_VOTE.drag = true; ST.idle = 0; setHint(''); });
-const elCue = $('#cue'); elCue.textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to continue' : 'Click or press space to continue'; let cueOn = false;
+const elCue = $('#cue'); tx(elCue, matchMedia('(pointer: coarse)').matches ? 'Tap to continue' : 'Click or press space to continue'); let cueOn = false;
 addEventListener('contextmenu', e => { if (ST.live) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => AU.suspend(document.hidden));
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => AU.wake(), { capture: true, passive: true });
@@ -2224,7 +2393,7 @@ function preFrame(dt) {
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 async function boot() {
   const bar = $('#bar'), name = $('#stepName'), pct = $('#stepPct'), begin = $('#begin');
-  const fail = msg => { name.textContent = msg; pct.textContent = ''; $('#note').textContent = 'This film needs WebGL. Try a current version of Chrome, Safari or Firefox.'; };
+  const fail = msg => { tx(name, msg); pct.textContent = ''; tx($('#note'), 'This film needs WebGL. Try a current version of Chrome, Safari or Firefox.'); };
   if (!GLOK) return fail('This browser could not start 3D graphics');
   const steps = [
     ['Building the port and the Lanterna', () => { initHarbour(); SMOKE.nH = SMOKE.length; }],
@@ -2237,7 +2406,7 @@ async function boot() {
       initMap(); initLabels();
       mkRoute('coal', [[-3.18, 51.48], [-5.8, 49.9], [-5.5, 48.3], [-9.8, 44], [-9.8, 39], [-8.6, 36.6], [-5.6, 35.95], [-2, 36.4], [2, 38], [5.5, 41.5], [8, 43.6], [8.93, 44.41]], [.62, .22, .16], 14);
       mkRoute('rail', [[8.93, 44.41], [8.95, 44.57], [8.79, 44.76], [8.61, 44.91], [8.21, 44.9], [7.68, 45.07]], [.55, .2, .15], 2.2); ROUTES.rail.speed = .12;
-      for (let i = 0; i < SCENES.length; i++) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Scene ' + (i + 1)); b.addEventListener('click', () => go(i)); ticks.appendChild(b); }
+      for (let i = 0; i < SCENES.length; i++) { const b = document.createElement('button'); b.type = 'button'; tx(b, 'Scene ' + (i + 1), 'aria-label'); b.addEventListener('click', () => go(i)); ticks.appendChild(b); }
     }],
     ['Warming the shaders', () => {
       resize(); applyEnv(env); sea.visible = land.visible = room.visible = true; harbourG.visible = true; for (const m of MAP.parts) m.visible = true;
@@ -2248,13 +2417,13 @@ async function boot() {
   ];
   try {
     for (let i = 0; i < steps.length; i++) {
-      name.textContent = steps[i][0]; await nextFrame(); await nextFrame();
+      tx(name, steps[i][0]); await nextFrame(); await nextFrame();
       await steps[i][1]();
       const p = Math.round((i + 1) / steps.length * 100); bar.style.width = p + '%'; pct.textContent = p + '%';
     }
   } catch (err) { console.error(err); return fail('Something failed while building the scene'); }
   const gl = renderer.getContext(); if (gl.isContextLost()) return fail('The graphics context was lost');
-  name.textContent = 'Ready. Best with sound on.'; begin.disabled = false; startPre();
+  tx(name, 'Ready. Best with sound on.'); begin.disabled = false; startPre();
   begin.addEventListener('click', () => {
     if (ST.live) return;
     AU.init(); $('#loader').classList.add('gone'); $('#hud').classList.add('on'); ST.live = true; lastT = performance.now();
@@ -2264,6 +2433,29 @@ async function boot() {
   addEventListener('resize', resize);
   requestAnimationFrame(frame);
 }
+/* ---------- language switch: re-render what is on screen ---------- */
+const EN_BEATS = new Map();
+function langScenes() {
+  for (const sc of SCENES) {
+    if (!sc.beats) continue;
+    if (!EN_BEATS.has(sc)) EN_BEATS.set(sc, sc.beats.map(b => [b.h, b.p]));
+    const it = LANG === 'it' && IT_BEATS[sc.loc], src = it && it.length === sc.beats.length ? it : EN_BEATS.get(sc);
+    sc.beats.forEach((b, j) => { b.h = src[j][0]; b.p = src[j][1]; });
+  }
+}
+langHook = () => {
+  langScenes();
+  for (const L of labels) { const raw = L.el._h != null ? L.el._h : L.raw; if (raw) L.el.innerHTML = tr(raw); }
+  if (elLoc._t) elLoc.textContent = tr(elLoc._t);
+  if (elHint._t) elHint.textContent = tr(elHint._t);
+  if (elFan) fanFill();
+  const sc = cur();
+  if (ST.live && sc && sc.beats) {
+    const bt = sc.beats[ST.beat], d = ST.beat === 0 ? Math.max(0, (sc.textAt != null ? sc.textAt : 1.4) - ST.t) : 0;
+    setCaption(bt.h, bt.p, d * 1000); ST.autoAt = Math.max(ST.autoAt, ST.t + d + readTime(bt));
+  }
+};
+langHook();
 boot();
 
 </script>
